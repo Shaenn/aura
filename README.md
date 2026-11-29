@@ -530,7 +530,7 @@ Les issues et les pull requests sont bienvenues. Avant d'ouvrir une PR, lisez
 design, l'accessibilité et le contrat d'écriture, et elles sont documentées.
 
 ```bash
-pnpm verifie        # lint + typecheck + test
+pnpm verifie        # lint + format:check + typecheck + test + build
 pnpm typecheck      # src/, server/ et test/
 pnpm test           # vitest
 ```

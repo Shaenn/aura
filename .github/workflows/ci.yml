@@ -50,6 +50,10 @@ jobs:
 
       - run: pnpm lint
 
+      # Ce qu'ESLint ne lit pas : Markdown, JSON, YAML, styles. Les étapes de ce job
+      # sont celles de `pnpm verifie`, dans le même ordre.
+      - run: pnpm format:check
+
       - run: pnpm typecheck
 
       # Les tests lisent le `~/.claude` de la machine s'il existe, et se sautent sinon.

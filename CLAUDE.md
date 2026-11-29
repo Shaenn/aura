@@ -64,7 +64,7 @@ pnpm lint        # eslint . — 384 fichiers, mise en forme comprise
 pnpm lint:fix
 pnpm format      # prettier . --write puis pnpm lint:fix
 pnpm format:check
-pnpm verifie     # lint + typecheck + test : le geste avant de pousser
+pnpm verifie     # lint + format:check + typecheck + test + build : le geste avant de pousser
 ```
 
 `pnpm typecheck` couvre tout ce que le dépôt contient : le front par `vue-tsc`, le BFF et
