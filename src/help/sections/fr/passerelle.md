@@ -182,7 +182,7 @@ Deux réserves, que je préfère dire : cette bulle demande une **conversation p
 
 ## Ce que je ne vous envoie pas
 
-**La réponse de l'agent en fin de tour, et les demandes qui attendent une décision.** Rien d'autre — à deux exceptions près, et elles ont la même raison d'être.
+**Ce que l'agent écrit, au fil du tour, et les demandes qui attendent une décision.** Chaque texte part dès qu'il est fini — « j'attends la CI » arrive quand l'agent se met à attendre, pas avec le résultat. Rien d'autre — à deux exceptions près, et elles ont la même raison d'être.
 
 Je vous préviens quand **la fenêtre a été compactée**, avec les deux chiffres qui rendent le fait utile : ce dont on part, et ce qu'il en reste. Le résumé suit dans un second message, **replié** : c'est la conversation entière réécrite, et c'est tout ce qui reste dans la fenêtre — le lire, c'est savoir ce que l'agent a gardé. Vous le dépliez si vous le voulez ; sinon il ne prend que trois lignes. Et je vous le dis **une fois** quand la fenêtre passe les 80 % — une seule, puis je me tais jusqu'à la prochaine compaction. Ces deux-là font exception parce qu'elles sont le seul cas où quelque chose change **sans que vous y soyez pour rien** : une compaction ne s'annonce pas, et de loin, rien ne la laisserait deviner. Tout le reste, vous l'avez demandé.
 

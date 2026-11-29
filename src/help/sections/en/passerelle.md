@@ -182,7 +182,7 @@ Two caveats I would rather state: the bubble needs a **private conversation** an
 
 ## What I do not send you
 
-**The agent's answer at the end of a turn, and the requests awaiting a decision.** Nothing else — with two exceptions, and they share one reason.
+**What the agent writes, as the turn goes, and the requests awaiting a decision.** Each text leaves as soon as it is finished — “I'm waiting for CI” arrives when the agent starts waiting, not with the result. Nothing else — with two exceptions, and they share one reason.
 
 I tell you when **the window has been compacted**, with the two figures that make the fact useful: what it started from, and what is left. The summary follows in a second message, **folded**: it is the whole conversation rewritten, and it is all that remains in the window — reading it is knowing what the agent kept. Unfold it if you want to; otherwise it takes three lines. And I say it **once** when the window passes 80% — once only, then I keep quiet until the next compaction. Those two are exceptions because they are the only case where something changes **without you having anything to do with it**: a compaction gives no warning, and from afar nothing would let you guess. Everything else, you asked for.
 

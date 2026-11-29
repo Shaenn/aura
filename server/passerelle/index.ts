@@ -17,6 +17,7 @@ import type { InlineKeyboardMarkup } from 'node-telegram-bot-api'
 import type { AgentUpsert, PermissionAnswer } from '../../shared/agent.ts'
 import { isPermissionMode } from '../../shared/agent.ts'
 import type { ProjectSummary } from '../../shared/projects.ts'
+import type { TranscriptEvent } from '../../shared/transcript.ts'
 import { atCapacity, createRunner, getRunner, listSessions, MAX_SESSIONS, removeRunner } from '../agent/registry.ts'
 import type { SessionRunner } from '../agent/runner.ts'
 import { configuredLongWindow } from '../claude/model.ts'
@@ -64,8 +65,15 @@ interface Fil {
    * C'est ce qui permet de distinguer les deux sites d'émission sans deviner.
    */
   abonne: boolean
-  /** Les textes de l'assistant du tour en cours, par uuid. */
+  /**
+   * Les textes de l'assistant qui peuvent encore s'écrire, par bloc.
+   *
+   * La clé est `uuid:index` : une réponse arrive en plusieurs blocs, et seul le
+   * dernier est susceptible de grandir encore. Voir `relaieTextes`.
+   */
   tour: Map<string, string>
+  /** Les blocs déjà partis pendant ce tour, pour ne pas les redire. */
+  dits: Set<string>
   /** Les formulaires en vol, pour retrouver ce qu'un bouton désigne. */
   asks: Map<string, Formulaire>
   /**
@@ -712,6 +720,7 @@ function attache(chatId: number, runner: SessionRunner): void {
     detache: () => {},
     abonne: false,
     tour: new Map(),
+    dits: new Set(),
     asks: new Map(),
     permissions: new Map(),
     attente: null,
@@ -765,10 +774,56 @@ function defait(chatId: number, ferme: boolean): void {
 }
 
 /**
+ * Envoie les textes d'une réponse **au fil de l'eau**, chacun dès qu'il est fini.
+ *
+ * On attendait la fin du tour pour tout envoyer d'un bloc : sur un tour de dix
+ * minutes, « J'attends la fin de la CI » arrivait avec « C'est mergé », et la
+ * conversation racontait après coup ce qu'elle aurait dû annoncer.
+ *
+ * Le flux ne dit pas qu'un bloc est fini, mais il le prouve : un bloc ne
+ * s'ouvre qu'une fois le précédent clos. Un texte suivi d'un autre bloc — un
+ * appel d'outil, le plus souvent — est donc complet, et part aussitôt. Le
+ * dernier bloc attend : une nouvelle réponse qui commence, ou la fin du tour,
+ * qui vide ce qui reste (`status`). C'est ce qui garde la règle du manuel :
+ * jamais un texte à moitié écrit, jamais les tokens un à un.
+ *
+ * L'événement est le même objet que le traducteur complète en direct : au
+ * moment où la file le traite, ses textes sont au moins aussi avancés que
+ * l'upsert qui l'a porté.
+ */
+async function relaieTextes(chatId: number, fil: Fil, event: TranscriptEvent): Promise<void> {
+  const prets: string[] = []
+  // Une réponse nouvelle clôt les précédentes : ce qu'elles gardaient en
+  // attente est fini, et passe avant elle.
+  for (const [cle, texte] of fil.tour) {
+    if (cle.startsWith(`${event.uuid}:`)) continue
+    prets.push(texte)
+    fil.dits.add(cle)
+    fil.tour.delete(cle)
+  }
+  const dernier = event.blocks.length - 1
+  event.blocks.forEach((b, i) => {
+    if (b.kind !== 'text') return
+    const cle = `${event.uuid}:${i}`
+    const texte = (b.text ?? '').trim()
+    if (!texte || fil.dits.has(cle)) return
+    if (i < dernier) {
+      prets.push(texte)
+      fil.dits.add(cle)
+      fil.tour.delete(cle)
+    } else {
+      // `replace-event` porte le même uuid : la carte écrase, elle n'ajoute pas.
+      fil.tour.set(cle, texte)
+    }
+  })
+  for (const texte of prets) await repond(chatId, texte)
+}
+
+/**
  * Ce qu'une conversation reçoit d'une session.
  *
- * Volontairement peu : le texte de fin de tour, les demandes qui attendent un
- * humain, et la fin de la session. Ni les `text-delta`, ni les entrées d'outils
+ * Volontairement peu : les textes de la réponse, chacun une fois fini, les
+ * demandes qui attendent un humain, et la fin de la session. Ni les `text-delta`, ni les entrées d'outils
  * — une messagerie n'est pas une timeline, et un flux de tokens y serait
  * illisible.
  *
@@ -804,6 +859,7 @@ async function applique(chatId: number, fil: Fil, upsert: AgentUpsert): Promise<
       // Les textes du tour en cours parlent d'une conversation qui n'existe
       // plus : les envoyer maintenant serait citer un souvenir effacé.
       fil.tour.clear()
+      fil.dits.clear()
       // Le contexte est vide : la fenêtre a de nouveau le droit de se remplir,
       // et de le signaler. Même raison qu'après une compaction.
       fil.alerte = false
@@ -875,13 +931,7 @@ async function applique(chatId: number, fil: Fil, upsert: AgentUpsert): Promise<
       }
 
       if (event.kind !== 'assistant' || event.isSidechain) return
-      const texte = event.blocks
-        .filter((b) => b.kind === 'text')
-        .map((b) => b.text ?? '')
-        .join('')
-        .trim()
-      // `replace-event` porte le même uuid : la carte écrase, elle n'ajoute pas.
-      if (texte) fil.tour.set(event.uuid, texte)
+      await relaieTextes(chatId, fil, event)
       return
     }
 
@@ -894,6 +944,7 @@ async function applique(chatId: number, fil: Fil, upsert: AgentUpsert): Promise<
     case 'status': {
       if (upsert.status === 'working') {
         fil.tour.clear()
+        fil.dits.clear()
         return
       }
       // Tout ce qui n'est plus `working` vide le tour, `waiting` compris — et
@@ -902,9 +953,10 @@ async function applique(chatId: number, fil: Fil, upsert: AgentUpsert): Promise<
       // demande suit avec ses boutons. On voit ce qu'il veut faire avant d'avoir
       // à le trancher, au lieu de choisir à l'aveugle puis de lire pourquoi.
       fil.battement.arrete()
-      const dit = [...fil.tour.values()].join('\n\n').trim()
+      const dit = [...fil.tour.values()]
       fil.tour.clear()
-      if (dit) await repond(chatId, dit)
+      fil.dits.clear()
+      for (const texte of dit) await repond(chatId, texte)
 
       if (upsert.status === 'failed') {
         await tg.envoie(chatId, t('passerelle.sessionEchouee', { message: upsert.error ?? '' }))
