@@ -936,6 +936,9 @@ export class SessionRunner {
         abortController: this.aborter,
         includePartialMessages: true,
         permissionMode: this.session.permissionMode as never,
+        // Le SDK exige ce second accord pour `bypassPermissions`. Seule la
+        // Passerelle peut ouvrir une session dans ce mode : voir `mode()`.
+        ...(this.session.permissionMode === 'bypassPermissions' ? { allowDangerouslySkipPermissions: true } : {}),
         ...(this.session.model ? { model: this.session.model } : {}),
         ...(reprise ? { resume: reprise } : {}),
         // On exécute nous-mêmes les questions à l'utilisateur : voir `ask.ts`.
