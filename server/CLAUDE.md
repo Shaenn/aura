@@ -98,6 +98,12 @@ Le pouvoir accordé reste considérable — qui écrit dans une conversation aut
 lancer une commande et autoriser une écriture. Les demandes de permission partent en boutons ;
 sans réponse, le garde-fou d'`agent/runner.ts` les refuse après un quart d'heure.
 
+`AURA_TELEGRAM_MODE=bypassPermissions` est la seule porte vers ce mode, et elle est
+volontaire : `mode()` l'accepte, `PERMISSION_MODES` continue de l'écarter, si bien
+qu'aucune route de l'Atelier ne peut le demander. Le runner y ajoute
+`allowDangerouslySkipPermissions`, que le SDK exige. Dans ce mode plus rien ne remonte en
+boutons : seules les règles `deny` des réglages tiennent encore.
+
 Les questions de l'agent (`ask-request`) suivent `passerelle/questions.ts`, qui porte le
 formulaire de `src/components/agent/AskPrompt.vue` : une question par message, le choix
 multiple qui se coche, et la réponse écrite quand aucune option ne convient. Deux contraintes

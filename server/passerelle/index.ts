@@ -682,9 +682,18 @@ function navigation(rang: number, index: number, total: number): InlineKeyboardM
   return boutons(paires)
 }
 
-/** Le mode de permission des sessions ouvertes de loin. */
+/**
+ * Le mode de permission des sessions ouvertes de loin.
+ *
+ * `bypassPermissions` est accepté ici, et ici seulement : c'est une décision de
+ * l'utilisateur, posée dans son `.env`, pas une chaîne qu'une requête peut
+ * fournir. `PERMISSION_MODES` continue de l'écarter des routes de l'Atelier.
+ * Les règles `deny` des réglages s'appliquent encore — elles sont le dernier
+ * garde-fou qui reste dans ce mode.
+ */
 function mode(): string {
   const brut = (process.env.AURA_TELEGRAM_MODE ?? '').trim()
+  if (brut === 'bypassPermissions') return brut
   return brut && isPermissionMode(brut) ? brut : 'default'
 }
 
@@ -1217,6 +1226,13 @@ export function demarrePasserelle(journal: Journal): void {
   if (chats.size === 0) {
     journal.warn("Passerelle : un jeton est configuré mais aucune conversation n'est autorisée " + '(AURA_TELEGRAM_CHATS). Je ne démarre pas.')
     return
+  }
+
+  if (mode() === 'bypassPermissions') {
+    journal.warn(
+      'Passerelle : les sessions ouvertes de loin sont en bypassPermissions. ' +
+        "Je n'y demanderai aucune autorisation — seules les règles deny des réglages s'appliquent.",
+    )
   }
 
   const tg = new Telegram(token)
