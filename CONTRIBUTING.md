@@ -180,7 +180,7 @@ plutôt que de recopier leur markup/CSS.
 ## Qualité
 
 ```bash
-pnpm verifie     # lint + typecheck + test — le geste avant de pousser
+pnpm verifie     # lint + format:check + typecheck + test + build — le geste avant de pousser
 pnpm lint        # ESLint, mise en forme comprise
 pnpm format      # Prettier puis ESLint --fix
 pnpm typecheck   # vue-tsc sur src/, puis tsc sur server/ et test/

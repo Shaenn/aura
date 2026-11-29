@@ -20,7 +20,7 @@
     "typecheck": "quasar prepare && vue-tsc --noEmit -p tsconfig.json && tsc --noEmit -p server/tsconfig.json && tsc --noEmit -p test/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "verifie": "pnpm lint && pnpm typecheck && pnpm test",
+    "verifie": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
     "site:dev": "node scripts/sync-site.mjs && vitepress dev site",
     "site:build": "node scripts/sync-site.mjs && vitepress build site",
     "site:preview": "vitepress preview site",

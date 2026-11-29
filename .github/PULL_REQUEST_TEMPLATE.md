@@ -4,8 +4,7 @@
 
 ## Vérifié
 
-- [ ] `pnpm verifie` — lint, typage et tests
-- [ ] `pnpm build` — Quasar sait produire le bundle
+- [ ] `pnpm verifie` — lint, format, typage, tests et build
 - [ ] Essayé dans l'application, pas seulement en test
 
 ## À savoir

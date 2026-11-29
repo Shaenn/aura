@@ -181,7 +181,7 @@ rather than copying their markup/CSS.
 ## Quality
 
 ```bash
-pnpm verifie     # lint + typecheck + test — run this before pushing
+pnpm verifie     # lint + format:check + typecheck + test + build — run this before pushing
 pnpm lint        # ESLint, formatting included
 pnpm format      # Prettier, then ESLint --fix
 pnpm typecheck   # vue-tsc over src/, then tsc over server/ and test/
