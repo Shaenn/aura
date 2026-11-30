@@ -47,6 +47,10 @@ const RATES: Record<string, Rate> = {
   'claude-sonnet-4-6': { input: 3, output: 15 },
   'claude-sonnet-4-5': { input: 3, output: 15 },
   'claude-haiku-4-5': { input: 1, output: 5 },
+  // Modèle local, qui ne coûte rien par token. On lui prête le tarif d'Opus pour
+  // estimer ce que le même travail aurait coûté sur l'API — une estimation
+  // seulement, car son tokenizer n'est pas celui de Claude.
+  'glm53-flash': { input: 5, output: 25 },
 }
 
 export interface TokenCounts {
