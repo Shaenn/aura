@@ -52,7 +52,9 @@ minimumReleaseAge: 1440
 overrides:
   # La vitrine tire une chaîne d'outils à elle. `vitepress` 1.6.4 — la dernière
   # publiée, la 2 n'existe qu'en alpha — épingle `vite@^5.4.14`, et la ligne 5 de
-  # Vite n'a **jamais** reçu les correctifs : le plus bas est 6.4.3. Sans cette
+  # Vite n'a **jamais** reçu les correctifs : le plus bas est 6.4.6 (le plancher
+  # est remonté de 6.4.3 par un avis critique — RCE du serveur de développement —
+  # qui visait aussi la 6.4.5 que la lockfile résolvait ici). Sans cette
   # ligne, quatre avis restent ouverts en permanence, dont un de gravité haute qui
   # vise Windows, la seule plateforme du projet.
   #
@@ -62,7 +64,7 @@ overrides:
   # Ce qui permettrait de le retirer : une vitepress stable qui accepte vite 6 ou
   # au-delà — la 2, aujourd'hui en alpha. Le jour où `pnpm why vite` ne montre
   # plus vitepress tirer une ligne 5, cette ligne n'a plus d'objet.
-  vitepress>vite: '^6.4.3'
+  vitepress>vite: '^6.4.6'
 
   # TypeScript 7 a retiré l'API programmatique du compilateur (`ts.createProgram`,
   # `ts.factory`), sur laquelle repose la vérification des composants monofichiers.
