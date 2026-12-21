@@ -41,7 +41,11 @@
     const { default: mermaid } = await import('mermaid')
     mermaid.initialize({
       startOnLoad: false,
-      theme: $q.dark.isActive ? 'dark' : 'default',
+      // Mermaid 13 renames its v12 themes: `default`/`dark` are new redux-based
+      // palettes now, and the palettes this app has always shown are `classic`
+      // and `classic-dark`. Naming them keeps the rendering the upgrade would
+      // otherwise have silently changed.
+      theme: $q.dark.isActive ? 'classic-dark' : 'classic',
       securityLevel: 'strict',
     })
 
